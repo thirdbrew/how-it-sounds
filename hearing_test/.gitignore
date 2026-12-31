@@ -1,0 +1,6 @@
+# Downloaded datasets, built clips and your own runs. No audio goes into the repository.
+data/
+clips/
+stems/
+runs/
+__pycache__/

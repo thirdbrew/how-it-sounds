@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+uv.lock
+
+# sound and test material never goes into git
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.aiff
+*.mp4
+*.webm
+work/
+hearing_test/data/
+hearing_test/clips/
+hearing_test/stems/
+hearing_test/runs/

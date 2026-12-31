@@ -1,0 +1,96 @@
+{
+ "suffix6": " Judge by how the voice sounds, not by what the words say.",
+ "words": "Someone says these words: \"{}\"\n",
+ "choose": {
+  "1": {
+   "q": "What emotion is in the speaker's voice? Judge by the sound of the voice, not by the words.",
+   "options": {
+    "angry": "angry",
+    "happy": "happy",
+    "sad": "sad",
+    "neutral": "neutral"
+   }
+  },
+  "1b": {
+   "q": "Both clips have the same words. In which clip does the speaker put in more energy and intensity?",
+   "options": {
+    "first": "Clip 1",
+    "second": "Clip 2"
+   }
+  },
+  "2": {
+   "q": "Both clips have the same words and the same speaker. In which clip is the voice flatter and more monotone, with less rise and fall in pitch?",
+   "options": {
+    "first": "Clip 1",
+    "second": "Clip 2"
+   }
+  },
+  "2half": {
+   "q": "Both clips have the same words and the same speaker. In which clip is the voice flatter and more monotone, with less rise and fall in pitch?",
+   "options": {
+    "first": "Clip 1",
+    "second": "Clip 2"
+   }
+  },
+  "2single": {
+   "q": "Listen to the pitch of the voice. Is it flat and monotone, or does it rise and fall in a lively way?",
+   "options": {
+    "flat": "flat and monotone",
+    "lively": "rises and falls in a lively way"
+   }
+  },
+  "2b": {
+   "q": "Is this a real person speaking, or a computer-generated voice?",
+   "options": {
+    "person": "a real person",
+    "computer": "a computer-generated voice"
+   }
+  },
+  "3": {
+   "q": "Is there any music playing in this clip, even quietly behind the voice?",
+   "options": {
+    "yes": "yes, there is music",
+    "no": "no, there is no music"
+   }
+  },
+  "3bAlone": {
+   "q": "What is the mood of the music?",
+   "options": {
+    "happy": "happy and bouncy",
+    "scary": "dark and scary",
+    "calm": "calm and relaxed",
+    "aggressive": "aggressive and driving"
+   }
+  },
+  "3bUnder": {
+   "q": "What is the mood of the music behind the voice?",
+   "options": {
+    "happy": "happy and bouncy",
+    "scary": "dark and scary",
+    "calm": "calm and relaxed",
+    "aggressive": "aggressive and driving"
+   }
+  },
+  "7": {
+   "q": "Is the speaker being sarcastic or sincere? Judge by the tone of the voice.",
+   "options": {
+    "sarcastic": "sarcastic",
+    "sincere": "sincere"
+   }
+  }
+ },
+ "timeline": [
+  "1",
+  "2single",
+  "2b",
+  "3",
+  "3bUnder",
+  "4",
+  "5"
+ ],
+ "ask": {
+  "4": "List every sound in this clip that is not speech, and every silence longer than 2 seconds, each with its start time in seconds. Write one per line as: seconds - what it is.",
+  "5": "List every sound in this clip that is not speech, and any music, each with its start time in seconds. If there is only a voice, write: nothing."
+ },
+ "noword": "The recording is cut up and shuffled, so the words make no sense. Only the sound of the voice counts. "
+}

@@ -1,0 +1,47 @@
+{
+ "results": [
+  ["Which of two takes has more energy (40 pairs, both orders)", "40 of 40", "75%", "yes", "half"],
+  ["Which of two takes is flatter (20 recordings, each against a flattened copy, both orders)", "19 of 20, one undecided", "85%", "yes", "half"],
+  ["The same with the pitch movement only cut to 40%", "20 of 20", "70%", "yes", "half"],
+  ["Flat or lively, one clip on its own, by ear", "60% and 70% (two models)", "75%", "**no**", "half"],
+  ["Person or computer voice, clips of 4 to 9 s (longer ones are worse, see below)", "39 of 40", "80%", "yes", "half"],
+  ["Emotion of an actor, same words, 4 choices", "76% and 79% (two models)", "70%", "yes, both", "25%"],
+  ["Music under a voice, 10 and 16 dB below it", "20 of 20 and 20 of 20", "90% and 80%", "yes", ""],
+  ["Music under a voice, 22 dB below it", "11 of 20 (55%)", "70% before anything may be claimed", "**no**", ""],
+  ["Music in clean speech that has none", "0 of 30 made up", "5% or less", "yes", ""],
+  ["Sounds in clean speech that has none", "0 of 30 made up", "15% or less", "yes", ""],
+  ["A sound noticed within 1 second of its real time", "43 of 48", "none set", "", ""],
+  ["A laugh named, in time", "19 of 24 (79%)", "80%", "**no**", ""],
+  ["A door or a knock named, in time (knocks 7 of 11, creaking doors 0 of 13; this split is not in the published files)", "7 of 24 (29%)", "70%", "**no**", ""],
+  ["A 3-second silence (measured)", "24 of 24, within 0.25 s", "95%", "yes", ""],
+  ["Trick questions where the words mislead (VoxParadox, 2 or 4 choices)", "43% and 51% (two models); from the words alone 10.5% and 22.5%", "50%, and 15 points over the words", "**no** and yes, only just", "28%"],
+  ["Sarcasm", "65% and 66%; from the words alone 55% and 58%", "65%, and 10 points over the words", "on the line, so not claimed", "half"],
+  ["Mood of music, alone, 4 choices", "62% and 54% (two models)", "70%", "**no**", "25%"],
+  ["Mood of music under speech, voice taken out first, 4 choices", "58% and 54% (two models)", "none set", "", "25%"],
+  ["Mood of music with a voice over it, 4 choices", "25% and 42% (two models)", "60%", "**no**", "25%"]
+ ],
+ "cannot": [
+  "**Sarcasm.** Right two times in three, hardly better than from the words alone. A (?) marks where a description uses the word.",
+  "**What a sound is.** The time is good, the name is a guess: laughs 8 in 10, knocks 7 in 11, a creaking door never. Details can come from the words rather than the sound.",
+  "**The mood of music.** Whether music plays and when is solid. Its mood, out of four choices where guessing is right 25% of the time, was right 54 to 62% for music alone or with the voice removed, and 25 to 42% with a voice over it. Scary music was almost never called scary.",
+  "**Very quiet music.** More than about 20 dB under the voice it is missed about half the time. In use it has also heard music in a quiet room where there was none; that was not part of the test. The measured level shows both, so a line marked doubtful is probably wrong.",
+  "**Whether a voice is a computer.** The test was 39 of 40 on short clips, but real people are often called a computer: on longer recordings of real readers 4 of 30, and 9 of 24 when the recording had been cut and had sounds added. Those were checked after the test. Take it as a hint, never as proof.",
+  "**The mood of a normal voice.** Tested on actors showing strong feelings (76% and 79%). On everyday talking, take it as a hint.",
+  "**If it is good.** It tells what is there, not whether a viewer likes it."
+ ],
+ "cannot_server": [
+  "**How well this model hears.** It was not run through the full hearing test, so no accuracy is known for it. The basic check only shows that it hears at all.",
+  "**When a sound happens.** The times are the model's own and rough.",
+  "**Sarcasm, and the mood of a normal voice or of music.** Take a mood as a hint.",
+  "**If it is good.** It tells what is there, not whether a viewer likes it."
+ ],
+ "cannot_numbers": [
+  "**Whether it really is a voice.** An animal, a siren or a lead instrument can be split off as one, and is then measured like one.",
+  "**A voice buried in music.** Where constant music is more than about 10 dB louder than the voice, the voice can be missed. The report then treats that part as having no voice.",
+  "**What a sound or a piece of music is.** No model listened. The numbers only say where there is sound.",
+  "**Mood, sarcasm, or whether a voice is a real person.** These need a model.",
+  "**Short recordings.** The comparison with 39 videos was measured in 40-second windows. Under that, read it loosely.",
+  "**The words.** They come from Whisper and can be wrong, which moves the pace figure.",
+  "**If it is good.** It tells what is there, not whether a viewer likes it."
+ ]
+}
