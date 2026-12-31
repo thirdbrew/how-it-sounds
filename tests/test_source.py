@@ -157,6 +157,29 @@ def test_an_ordinary_file_is_converted_with_the_same_command_as_before(tmp_path,
 
 
 @needs_ffmpeg
+def test_a_hole_in_the_sound_keeps_its_place(tmp_path):
+    """As after a dropout: 2 s were never recorded, and the file says so in its times."""
+    samples = np.zeros(16000 * 9, "float32")
+    samples[16000 * 7 : 16000 * 8] = tone(1)
+    sf.write(tmp_path / "all.wav", samples, 16000)
+    drop = ("-af", "aselect='not(between(t,3,5))'", "-c:a", "aac")
+    ffmpeg("-i", tmp_path / "all.wav", *drop, tmp_path / "hole.mp4")
+    out = source.to_wav(tmp_path / "hole.mp4", tmp_path / "o.wav", 16000, 1)
+    assert first_sound(out) == pytest.approx(7, abs=0.1)
+    assert [f.name for f in tmp_path.glob("*.filled.wav")] == []
+
+
+@needs_ffmpeg
+def test_an_mp3_without_a_header(tmp_path):
+    """ffprobe guesses the length from the first bit rate, here a quiet start."""
+    noise = np.random.default_rng(0).normal(0, 0.1, 16000 * 40).astype("float32")
+    noise[: 16000 * 10] = 0
+    sf.write(tmp_path / "a.wav", noise, 16000)
+    ffmpeg("-i", tmp_path / "a.wav", "-q:a", 6, "-write_xing", 0, tmp_path / "a.mp3")
+    assert source.duration(tmp_path / "a.mp3") == pytest.approx(40, abs=0.2)
+
+
+@needs_ffmpeg
 def test_a_recording_without_a_length_in_it(tmp_path):
     """Browsers record WebM like this."""
     sf.write(tmp_path / "hum.wav", tone(6), 16000)

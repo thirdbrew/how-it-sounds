@@ -15,7 +15,7 @@ from pathlib import Path
 from how_it_sounds import SAMPLE_RATE, HowItSoundsError, config, files, programs
 
 DOWNLOAD_WAIT = 900  # seconds
-LATE_START = 0.05  # seconds of missing sound at the start that are worth filling in
+HOLE = 0.05  # seconds of missing sound that are worth filling in
 LOGIN_WALL = re.compile(r"sign in|log ?in|cookies|not a bot", re.IGNORECASE)
 
 
@@ -44,6 +44,10 @@ def mmss_fine(seconds: float) -> str:
 
 def run(command: list, what: str, timeout: float = 1800) -> str:
     """Run a program and return what it printed. `what` names the step in the error message."""
+    return finished(command, what, timeout).stdout
+
+
+def finished(command: list, what: str, timeout: float = 1800) -> subprocess.CompletedProcess:
     command = [str(part) for part in command]
     try:
         result = subprocess.run(
@@ -64,7 +68,7 @@ def run(command: list, what: str, timeout: float = 1800) -> str:
         raise HowItSoundsError(f"{what} took longer than {timeout:.0f} seconds.") from None
     if result.returncode:
         raise HowItSoundsError(f"{what} failed: " + (result.stderr or result.stdout).strip()[-400:])
-    return result.stdout
+    return result
 
 
 def yt_dlp_command() -> list[str]:
@@ -147,18 +151,18 @@ def fetch_link(link: str) -> tuple[Path, str, str]:
     return Path(file), title, key
 
 
-def probe(path: Path) -> tuple[float | None, float]:
-    """(length in seconds if the file states one, how much later than the file its sound starts)."""
-    fields = "format=duration,start_time:stream=codec_type,start_time,channels"
-    command = ["ffprobe", "-v", "error", "-show_entries", fields, "-of", "json", path]
-    found = json.loads(run(command, "Reading the file"))
-    sounds = [s for s in found.get("streams", []) if s.get("codec_type") == "audio"]
-    if not sounds:
+def stated_length(path: Path) -> float | None:
+    """The length in seconds, if the file states one. An MP3 without a header does not, and what
+    ffprobe guesses for it can be minutes off."""
+    fields = "format=duration:stream=codec_type"
+    command = ["ffprobe", "-v", "warning", "-show_entries", fields, "-of", "json", path]
+    result = finished(command, "Reading the file")
+    found = json.loads(result.stdout)
+    if not any(s.get("codec_type") == "audio" for s in found.get("streams", [])):
         raise HowItSoundsError("This file has no sound.")
-    whole = found.get("format", {})
-    main = max(sounds, key=lambda s: s.get("channels", 0))  # the one ffmpeg picks as well
-    late = (number(main.get("start_time")) or 0) - (number(whole.get("start_time")) or 0)
-    return number(whole.get("duration")), max(0.0, late)
+    if "Estimating duration" in result.stderr:
+        return None
+    return number(found.get("format", {}).get("duration"))
 
 
 def number(text: str | None) -> float | None:
@@ -170,8 +174,7 @@ def number(text: str | None) -> float | None:
 
 
 def duration(path: Path) -> float:
-    stated, _ = probe(path)
-    return stated or played_length(path)
+    return stated_length(path) or played_length(path)
 
 
 def played_length(path: Path) -> float:
@@ -196,18 +199,28 @@ def to_wav(
     end: float | None = None,
 ) -> Path:
     """Write the part from `start` to `end` as a WAV file."""
-    command = ["ffmpeg", "-v", "error", "-y"]
-    if start:
-        command += ["-ss", start]
-    if end:
-        command += ["-to", end]
-    command += ["-i", path, "-vn"]
-    if probe(path)[1] - (start or 0) > LATE_START:
-        # In a video the sound can start after the picture. ffmpeg would move it to 0:00, and
-        # every time in the report would be off. This puts silence in front instead.
-        command += ["-af", "aresample=async=1:first_pts=0"]
-    command += ["-ac", channels, "-ar", rate, out]
-    run(command, "Reading the sound")
+
+    def convert(target: Path, *extra) -> float:
+        """Returns the seconds of sound written."""
+        command = ["ffmpeg", "-v", "error", "-y"]
+        if start:
+            command += ["-ss", start]
+        if end:
+            command += ["-to", end]
+        command += ["-i", path, "-vn", *extra, "-ac", channels, "-ar", rate, target]
+        run(command, "Reading the sound")
+        return samples_in(target) / rate
+
+    written = convert(out)
+    if (end or duration(path)) - (start or 0) - written > HOLE:
+        # Sound can start after the picture, or stop for a while. ffmpeg closes such a hole, and
+        # every time after it would be too early. This fills it with silence instead. If that is no
+        # longer, the sound only ends before the file does, and the first result stands.
+        filled = out.with_suffix(".filled.wav")
+        if convert(filled, "-af", "aresample=async=1:first_pts=0") > written + HOLE:
+            filled.replace(out)
+        else:
+            filled.unlink(missing_ok=True)
     if not samples_in(out):
         until = mmss(end) if end else "the end"
         raise HowItSoundsError(f"There is no sound between {mmss(start or 0)} and {until}.")
